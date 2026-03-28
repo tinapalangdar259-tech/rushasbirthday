@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAPPY 12TH BIRTHDAY RUSHA! 🌌🔥</title>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; font-family: 'Arial Black', sans-serif; }
+        #canvas { display: block; position: absolute; top: 0; left: 0; z-index: 1; }
+        
+        /* Characters & Objects */
+        .char { position: absolute; width: 220px; z-index: 5; transition: all 2s cubic-bezier(0.175, 0.885, 0.32, 1.275); pointer-events: none; filter: drop-shadow(0 0 15px #ff1a8c); }
+        #kuromi { bottom: -300px; left: 8%; transform: rotate(-15deg); }
+        #draculaura { bottom: -300px; right: 8%; transform: rotate(15deg); }
+        #cake { position: absolute; top: -300px; left: 50%; transform: translateX(-50%); width: 200px; z-index: 6; transition: top 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); filter: drop-shadow(0 0 20px #fff); }
+
+        /* UI Elements */
+        #ui { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 100; }
+        button { 
+            padding: 30px 60px; font-size: 32px; background: #e60073; color: white; border: 6px solid #fff; 
+            border-radius: 60px; cursor: pointer; box-shadow: 0 0 50px #e60073; font-weight: bold; 
+            text-transform: uppercase; letter-spacing: 2px; transition: 0.4s; 
+        }
+        button:hover { transform: scale(1.15) rotate(2deg); background: #ff1a8c; box-shadow: 0 0 80px #ff1a8c; }
+        
+        #bday-text { 
+            position: absolute; top: 5%; width: 100%; text-align: center; color: white; font-size: 60px; 
+            display: none; text-shadow: 0 0 20px #e60073, 0 0 40px #ff1a8c, 0 0 60px #000; z-index: 10; font-weight: 900;
+        }
+        #player { display: none; }
+        .bat { position: absolute; z-index: 4; font-size: 30px; filter: drop-shadow(0 0 5px #e60073); pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div id="ui">
+    <button onclick="igniteUniverse()">🚀 LAUNCH RUSHA'S BIRTHDAY 🚀</button>
+</div>
+
+<h1 id="bday-text">HAPPY 12TH BIRTHDAY RUSHA! <br>💖🦇🌌</h1>
+
+<img id="kuromi" class="char" src="https://api.iconify.design/logos:kuromi.svg">
+<img id="draculaura" class="char" src="https://www.pngall.com/wp-content/uploads/14/Monster-High-Draculaura-PNG-File.png">
+<img id="cake" src="https://www.pngplay.com/wp-content/uploads/2/Cake-Transparent-PNG.png">
+
+<div id="player"></div>
+<canvas id="canvas"></canvas>
+
+<script>
+let player, isMusicPlaying = false;
+const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
+let particles = [], stars = [], petals = [];
+
+// 1. YouTube API
+var tag = document.createElement('script');
+tag.src = "https://www.youtube.com/iframe_api";
+document.body.appendChild(tag);
+
+function onYouTubeIframeAPIReady() {
+    player = new YT.Player('player', {
+        height: '0', width: '0',
+        videoId: 'Zp-Jhuhq0bQ', 
+        events: {
+            'onStateChange': (event) => {
+                if (event.data == YT.PlayerState.PLAYING) {
+                    isMusicPlaying = true;
+                    galaxyExplosion(); 
+                    spawnBats();
+                } else if (event.data == YT.PlayerState.ENDED) {
+                    isMusicPlaying = false;
+                    document.getElementById('bday-text').innerHTML = "YOU'RE A STAR, RUSHA! 🌟<br>WE DELIVERED 🗿✋🏻";
+                }
+            }
+        }
+    });
+}
+
+function igniteUniverse() {
+    document.getElementById('ui').style.display = 'none';
+    document.getElementById('bday-text').style.display = 'block';
+    player.playVideo();
+    
+    document.getElementById('kuromi').style.bottom = '12%';
+    document.getElementById('draculaura').style.bottom = '12%';
+    setTimeout(() => { document.getElementById('cake').style.top = '30%'; }, 1800);
+}
+
+// 2. The Galaxy Engine
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Initialize Background Stars
+for(let i=0; i<150; i++) {
+    stars.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*2, o: Math.random() });
+}
+
+function spawnBats() {
+    if(!isMusicPlaying) return;
+    for (let i = 0; i < 8; i++) {
+        let bat = document.createElement('div');
+        bat.className = 'bat'; bat.innerHTML = '🦇';
+        bat.style.left = Math.random() * window.innerWidth + 'px';
+        bat.style.top = (window.innerHeight + 50) + 'px';
+        document.body.appendChild(bat);
+        
+        let speed = 2 + Math.random() * 4;
+        let flap = setInterval(() => {
+            let top = parseFloat(bat.style.top);
+            bat.style.top = (top - speed) + 'px';
+            bat.style.transform = `scale(${Math.sin(Date.now()/100) * 0.5 + 1}) rotate(${Math.sin(Date.now()/200) * 20}deg)`;
+            if(top < -50) { clearInterval(flap); bat.remove(); }
+        }, 20);
+    }
+    setTimeout(spawnBats, 3000);
+}
+
+function galaxyExplosion() {
+    if(!isMusicPlaying) return;
+    // Massive burst of "Fireworks/Stars"
+    for(let i=0; i<40; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            xv: (Math.random()-0.5)*15, yv: (Math.random()-0.5)*15,
+            life: 1, s: Math.random()*5,
+            c: `hsl(${Math.random()*30 + 320}, 100%, 60%)` // Draculaura Pinks
+        });
+    }
+    setTimeout(galaxyExplosion, 400);
+}
+
+// Sakura Petals
+for(let i=0; i<50; i++) {
+    petals.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, s: Math.random()*4+2, v: Math.random()*2+1, a: Math.random()*360 });
+}
+
+function animate() {
+    requestAnimationFrame(animate);
+    ctx.fillStyle = 'rgba(0,0,0,0.1)'; 
+    ctx.fillRect(0,0,canvas.width, canvas.height);
+    
+    // Static Stars Twinkle
+    stars.forEach(s => {
+        ctx.fillStyle = `rgba(255,255,255,${Math.abs(Math.sin(Date.now()/1000 + s.o*10))})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
+    });
+
+    // Sakura Drift
+    petals.forEach(p => {
+        p.y += p.v; p.a += 0.02;
+        if(p.y > canvas.height) p.y = -20;
+        ctx.fillStyle = '#ffb7c5';
+        ctx.beginPath(); ctx.arc(p.x + Math.sin(p.a)*30, p.y, p.s, 0, Math.PI*2); ctx.fill();
+    });
+
+    // Firework Particles
+    particles.forEach((p, i) => {
+        p.x += p.xv; p.y += p.yv; p.life -= 0.01;
+        ctx.globalAlpha = p.life;
+        ctx.shadowBlur = 15; ctx.shadowColor = p.c;
+        ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI*2); ctx.fill();
+        ctx.shadowBlur = 0;
+        if(p.life <= 0) particles.splice(i, 1);
+    });
+    ctx.globalAlpha = 1;
+}
+animate();
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+</script>
+</body>
+</html>
